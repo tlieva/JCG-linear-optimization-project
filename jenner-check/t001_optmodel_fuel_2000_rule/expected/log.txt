@@ -1,0 +1,135 @@
+1          /* cap input rows for the captured run */
+2          options obs=100;
+NOTE: Option OBS changed to 100.
+3
+4          /*** SCENARIO 2: REDUDCTION OF THE 2400 LANDING RULE TO 2000 **/
+5
+6          proc optmodel;
+7
+8
+9
+10         /* Decision variables
+11
+12         Let x1(i) = gallon of fuel purchased at each airport, where i = destination 0, 1,2,3,4
+13         Let x2(i) = ramp fees paid at each airport, where i = destination 0, 1, 2, 3, 4
+14         Note: x2 = binary where 0 = not purchased, 1 = purchased
+15
+16         (i) is 0 = Start (Moline), 1 = Boston, 2=NY, 3=Dallas, 4=Moline (Return) */
+17
+18         	var x10, x11, x12, x13, x14;
+19         	var x21 binary, x22 binary, x23 binary;
+20         	var f1, f2, f3, f4;
+21         	var g1, g2, g3, g4;
+22         	var ftotal0, ftotal1, ftotal2, ftotal3, ftotal4;
+23         	var wtotal0, wtotal1, wtotal2, wtotal3, wtotal4;
+24
+25
+26
+27             num prob_id init 1;        /*PROB id*/
+28
+29
+30
+31         /*     Objective Function: */
+32             min z = 3.97*x10 + 8.35*x11 + 7.47*x12 + 6.01*x13  + 3.97*x14 + 800*x21 + 450*x22 + 400*x23;
+33
+34
+35         /* constraints */
+36             con
+37
+38         /* constraint 1: fuel burned*/
+39         /*Fuel used by the END of each leg (f(i)) */
+40         /*Leg 1*/ f1 = 4800/6.7,
+41         /*Leg 2*/ f2 = 2000/6.7,
+42         /*Leg 3*/ f3 = 5300/6.7,
+43         /*Leg 4*/ f4 = 3100/6.7,
+44
+45         /* g = fuel at landing */
+46         g1 = ftotal0 - f1,
+47         g2 = ftotal1 - f2,
+48         g3 = ftotal2 - f3,
+49         g4 = ftotal3 - f4,
+50         g1 >= 2000/6.7, g2 >= 2000/6.7, g3 >= 2000/6.7, g4 >= 2000/6.7,
+51
+52
+53         /*Total fuel during take-off at each leg (ftotal(i)) */
+54         /*Start*/ ftotal0 = x10 + 7000/6.7,
+55         /*Leg 1*/ ftotal1 = x11 + g1,
+56         /*Leg 2*/ ftotal2 = x12 + g2,
+57         /*Leg 3*/ ftotal3 = x13 + g3,
+58         /*Leg 4*/ ftotal4 = x14 + g4, ftotal4 = 7000/6.7,
+59         ftotal0<=13000/6.7, ftotal1<=13000/6.7, ftotal2<=13000/6.7, ftotal3<=13000/6.7, ftotal4<=13000/6.7,
+60
+61
+62
+63         /* constraint 2: aircraft weight limitation at takeoff and landing*/
+64         /*Total weight at each take-off: BOW + Passenger weight (wtotal(i)) */
+65         /*Start*/ wtotal0 = 22200/6.7 + 2*(200/6.7),
+66         /*Leg 1*/ wtotal1 = 22200/6.7 + 4*(200/6.7),
+67         /*Leg 2*/ wtotal2 = 22200/6.7 + 8*(200/6.7),
+68         /*Leg 3*/ wtotal3 = 22200/6.7 + 8*(200/6.7),
+69         /*Leg 4*/ wtotal4 = 22200/6.7,
+70
+71
+72         /* start; moline */
+73         /* take off */ wtotal0 + ftotal0 <= 36400/6.7,
+74
+75         /* leg 1: boston*/
+76         /* landing */ wtotal0 + ftotal0 - f1 <= 31800/6.7,
+77         /* take-off */ wtotal1+ ftotal1 <= 36400/6.7,
+78
+79         /* leg 2: NY*/
+80         /* landing */ wtotal1 + ftotal1 - f2 <= 31800/6.7,
+81         /* take-off */ wtotal2+ ftotal2 <= 36400/6.7,
+82
+83
+84         /* leg 3: Dallas*/
+85         /* landing */ wtotal2 + ftotal2 - f3 <= 31800/6.7,
+86         /* take-off */ wtotal3+ ftotal3 <= 36400/6.7,
+87
+88         /* leg 4: moline (return)*/
+89         /* landing */ wtotal3 + ftotal3 - f4 <= 31800/6.7,
+90         /* take-off */ wtotal4 + ftotal4 <= 36400/6.7,
+91
+92
+93
+94
+95         /* constraint 3: ramp fees */
+96         x21 + x22 + x23 <= 3,
+97         /*conditional constraints */
+98         500*(1-x21) <= x11,
+99         300*(1-x22) <= x12,
+100        350*(1-x23) <= x13,
+101
+102
+103
+104        /*     Non-Negativity Constraints: */
+105
+106        	x10 >=0, x11>=0, x12>=0, x13>=0, x14>=0, x21>=0, x22>=0, x23>=0,
+107        	f1>=0, f2>=0, f3>=0, f4>=0,
+108        	ftotal0>=0, ftotal1>=0, ftotal2>=0, ftotal3>=0, ftotal4>=0,
+109        	wtotal0>=0, wtotal1>=0, wtotal2>=0, wtotal3>=0, wtotal4>=0;
+110
+111
+112        /* Request to solve the LP problem     */
+113            solve;
+114        /*     Create a table  */
+115            create data sol_data_01 from x10 x11  x12  x13  x14  x21  x22  x23 z prob_id;
+116
+117            print x10 x11  x12  x13  x14  x21  x22  x23 z;
+NOTE: PROC OPTMODEL 
+
+NOTE: The problem has 26 variables (23 free, 0 fixed).
+NOTE: The problem has 3 binary and 0 integer variables.
+NOTE: The problem has 63 linear constraints (18 LE, 19 EQ, 26 GE, 0 range).
+NOTE: The problem has 98 linear constraint coefficients.
+NOTE: The MILP solver is called.
+          Node   Active   Sols    BestInteger      BestBound      Gap    Time
+             0        1      2  11939.5970149   9973.4328358   19.71%       0
+             0        1      3  11775.0746269  11524.2985075    2.18%       0
+             0        1      3  11775.0746269  11524.2985075    2.18%       0
+             0        1      3  11775.0746269  11566.2453666    1.81%       0
+             0        1      4  11570.5671642  11570.5671642    0.00%       0
+             1        0      4  11570.5671642  11570.5671642    0.00%       0
+NOTE: Optimal.
+NOTE: Objective = 11570.567164.
+NOTE: The data set WORK.SOL_DATA_01 has 1 observations and 10 variables.
