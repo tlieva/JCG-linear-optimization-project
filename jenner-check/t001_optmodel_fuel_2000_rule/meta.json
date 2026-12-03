@@ -1,0 +1,7 @@
+{
+  "bundle": "t001_optmodel_fuel_2000_rule",
+  "source_file": "JCG-code-2.sas",
+  "source_blob_sha": "c8ea99199874c95b4c7185ce22ac2f29c0087548",
+  "source_commit": "f68e3dc7c1fbdcc9011ccf3d92fb63f5202204b7",
+  "notes": "PROC OPTMODEL fuel-purchase LP with the landing reserve at 2000 lb; script is the author's code with the trailing 'print data = sol_data_01' statement left out; no input data needed."
+}

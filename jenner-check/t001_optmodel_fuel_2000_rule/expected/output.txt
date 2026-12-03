@@ -1,0 +1,55 @@
+                                                   The Jenner System              03:44 Thursday, December 3, 2026     1
+
+
+                                                 The OPTMODEL Procedure
+
+
+                                                    Problem Summary
+
+                                         Objective Sense          Minimization
+                                         Objective Function                  z
+                                         Objective Type                 Linear
+
+                                         Number of Variables                26
+                                         Bounded Above                       0
+                                         Bounded Below                       0
+                                         Bounded Below and Above             3
+                                         Free                               23
+                                         Fixed                               0
+                                         Binary                              3
+                                         Integer                             0
+
+                                         Number of Constraints              63
+                                         Linear LE (<=)                     18
+                                         Linear EQ (=)                      19
+                                         Linear GE (>=)                     26
+                                         Linear Range                        0
+
+                                         Constraint Coefficients            98
+
+
+                                                    Solution Summary
+
+                                         Solver                           MILP
+                                         Algorithm              Branch and Cut
+                                         Objective Function                  z
+                                         Solution Status               Optimal
+                                         Objective Value          11570.567164
+
+                                         Relative Gap                        0
+                                         Absolute Gap                        0
+                                         Primal Infeasibility     1.136868E-13
+                                         Bound Infeasibility                 0
+                                         Integer Infeasibility               0
+
+                                         Best Bound               11570.567164
+                                         Nodes                               1
+                                         Solutions Found                     4
+                                         Iterations                          6
+                                         Solution Time                    0.01
+
+
+                                     x10  x11  x12  x13     x14  x21  x22  x23      z
+
+                                  872.39    0  300  350  746.27    1    0    0  11571
+
